@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kuis Interaktif: Proses Sosial (Sosiologi)</title>
+    <style>
+        /* CSS untuk Gaya Kuis (Biru-Putih, Modern, Elegan) */
+        :root {
+            --primary-color: #007BFF; /* Biru Primer */
+            --secondary-color: #f8f9fa; /* Putih/Abu Muda untuk Latar Belakang */
+            --text-color: #343a40; /* Teks Gelap */
+            --card-bg: #ffffff; /* Latar Belakang Card Putih */
+            --shadow-light: 0 4px 12px rgba(0, 0, 0, 0.1);
+            --transition-speed: 0.3s;
+        }
+
+        /* Gaya Dasar */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: var(--secondary-color);
+            color: var(--text-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+
+        /* Container Utama Kuis */
+        .quiz-container {
+            width: 90%;
+            max-width: 600px;
+            background: var(--card-bg);
+            border-radius: 12px;
+            box-shadow: var(--shadow-light);
+            padding: 30px;
+            transition: box-shadow var(--transition-speed);
+        }
+
+        .quiz-container:hover {
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.15);
+        }
+
+        /* Judul */
+        h1 {
+            color: var(--primary-color);
+            text-align: center;
+            margin-bottom: 25px;
+            font-size: 1.8em;
+            border-bottom: 2px solid var(--primary-color);
+            padding-bottom: 10px;
+        }
+
+        /* Bagian Soal (Card dengan Transisi) */
+        .question-card {
+            padding: 20px;
+            margin-bottom: 20px;
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            min-height: 150px;
+            opacity: 0; /* Awal tersembunyi */
+            transform: scale(0.95); /* Awal sedikit mengecil */
+            transition: opacity var(--transition-speed) ease-in-out, transform var(--transition-speed) ease-in-out;
+        }
+        .question-card.active {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        /* Teks Pertanyaan */
+        .question-text {
+            font-size: 1.1em;
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: #212529;
+        }
+
+        /* Gaya Opsi Jawaban */
+        .option-label {
+            display: block;
+            background-color: var(--secondary-color);
+            border: 1px solid #ced4da;
+            border-radius: 6px;
+            padding: 12px 15px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            transition: background-color 0.2s, border-color 0.2s, transform 0.1s;
+        }
+
+        .option-label:hover {
+            background-color: #e9ecef;
+            border-color: var(--primary-color);
+        }
+
+        /* Sembunyikan Radio Button Asli */
+        .option-input {
+            position: absolute;
+            opacity: 0;
+            cursor: pointer;
+        }
+
+        /* Gaya Saat Opsi Dipilih */
+        .option-input:checked + .option-label {
+            background-color: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+            box-shadow: 0 2px 4px rgba(0, 123, 255, 0.3);
+            transform: scale(1.02); /* Sedikit efek klik */
+        }
+
+        /* Kontrol Navigasi */
+        .navigation {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 25px;
+        }
+
+        /* Gaya Tombol */
+        .btn {
+            padding: 10px 20px;
+            font-size: 1em;
+            font-weight: 600;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.3s, opacity 0.3s;
+        }
+
+        /* Tombol Primer (Selanjutnya/Selesai) */
+        .btn-primary {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: #0056b3;
+        }
+
+        /* Tombol Sekunder (Sebelumnya) */
+        .btn-secondary {
+            background-color: #6c757d;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background-color: #5a6268;
+        }
+
+        /* Status Disabilitas */
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* Teks Status Soal */
+        .question-status {
+            text-align: center;
+            font-weight: 500;
+            color: #6c757d;
+            margin-bottom: 15px;
+        }
+
+        /* Hasil Kuis */
+        #results {
+            text-align: center;
+            padding: 30px;
+            border: 2px solid var(--primary-color);
+            border-radius: 12px;
+            background-color: #e9f5ff; /* Latar Belakang Hasil */
+            transition: opacity 0.5s;
+        }
+
+        #results h2 {
+            color: var(--primary-color);
+            margin-bottom: 15px;
+        }
+
+        #results p {
+            font-size: 1.5em;
+            font-weight: 700;
+            color: var(--text-color);
+        }
+    </style>
+</head>
+<body>
+
+<div class="quiz-container">
+    <h1>Kuis Interaktif: Proses Sosial (Sosiologi)</h1>
+    <p style="text-align: center; color: #6c757d; margin-top: -15px;">Bentuk-Bentuk Hubungan Sosial Asosiatif dan Disosiatif</p>
+
+    <div id="quiz-content">
+        <div id="question-area"></div>
+
+        <div class="question-status">
+            Soal <span id="current-question-number">1</span> dari 10
+        </div>
+
+        <div class="navigation">
+            <button id="prev-btn" class="btn btn-secondary" disabled>← Sebelumnya</button>
+            <button id="next-btn" class="btn btn-primary">Selanjutnya →</button>
+        </div>
+    </div>
+
+    <div id="results" style="display:none;">
+        <h2>Kuis Selesai! 🎉</h2>
+        <p id="final-score">Skor Anda: 0 dari 10</p>
+        <button id="restart-btn" class="btn btn-primary" onclick="window.location.reload()">Ulangi Kuis</button>
+    </div>
+</div>
+
+<script>
+    // 1. DATA SOAL (Diambil dari file Sosiologi yang disediakan)
+    const quizData = [
+        {
+            question: "Hubungan sosial yang mengarah pada kesatuan, peningkatan solidaritas, dan keteraturan dalam masyarakat disebut sebagai proses...",
+            options: {
+                A: "Disosiatif",
+                B: "Antagonis",
+                C: "Asosiatif",
+                D: "Kontradiktif"
+            },
+            answer: "C" 
+        },
+        {
+            question: "Bentuk proses asosiatif yang dilakukan oleh dua orang atau lebih untuk mencapai suatu tujuan bersama melalui tindakan saling bantu yang terencana disebut sebagai...",
+            options: {
+                A: "Asimilasi",
+                B: "Akomodasi",
+                C: "Kerja sama (Cooperation)",
+                D: "Kontravensi"
+            },
+            answer: "C" 
+        },
+        {
+            question: "Upaya untuk meredakan suatu pertentangan antara dua pihak atau lebih dengan tujuan mencapai kestabilan dan mengurangi ketegangan disebut...",
+            options: {
+                A: "Persaingan",
+                B: "Akomodasi",
+                C: "Konflik",
+                D: "Asimilasi"
+            },
+            answer: "B" 
+        },
+        {
+            question: "Ketika suatu kelompok masyarakat menerima unsur-unsur kebudayaan asing tanpa menghilangkan ciri-ciri khas kebudayaan aslinya, proses ini disebut...",
+            options: {
+                A: "Asimilasi",
+                B: "Akulturasi",
+                C: "Integrasi",
+                D: "Difusi"
+            },
+            answer: "B" 
+        },
+        {
+            question: "Peleburan dua kebudayaan yang berbeda menjadi kebudayaan baru, di mana kebudayaan asli masing-masing pihak hampir hilang dan hanya menyisakan unsur yang penting, adalah definisi dari...",
+            options: {
+                A: "Akulturasi",
+                B: "Difusi",
+                C: "Integrasi",
+                D: "Asimilasi (Assimilation)"
+            },
+            answer: "D" 
+        },
+        {
+            question: "Ketika dua pihak yang bertikai memutuskan untuk menyelesaikan masalah melalui pihak ketiga yang ditunjuk dan memiliki wewenang untuk mengambil keputusan yang mengikat, bentuk akomodasi ini disebut...",
+            options: {
+                A: "Kompromi",
+                B: "Arbitrasi (Arbitration)",
+                C: "Mediasi",
+                D: "Toleransi"
+            },
+            answer: "B" 
+        },
+        {
+            question: "Hubungan sosial yang mengarah pada perpecahan, pertentangan, dan perenggangan hubungan sosial disebut sebagai proses...",
+            options: {
+                A: "Sinergis",
+                B: "Adaptif",
+                C: "Disosiatif",
+                D: "Kooperatif"
+            },
+            answer: "C" 
+        },
+        {
+            question: "Suatu perjuangan berbagai pihak untuk mencapai tujuan tertentu yang bersifat pribadi atau kelompok, namun dilakukan secara damai dan menjunjung tinggi aturan, merupakan bentuk disosiatif berupa...",
+            options: {
+                A: "Konflik",
+                B: "Kontravensi",
+                C: "Persaingan",
+                D: "Oposisi"
+            },
+            answer: "C" 
+        },
+        {
+            question: "Bentuk hubungan sosial yang berada di antara persaingan dan konflik, ditandai dengan ketidakpuasan, penolakan, atau keraguan yang tersembunyi, seperti rumor dan cercaan di belakang, disebut...",
+            options: {
+                A: "Konsiliasi",
+                B: "Asimilasi",
+                C: "Arbitrasi",
+                D: "Kontravensi (Contravention)"
+            },
+            answer: "D" 
+        },
+        {
+            question: "Pertentangan yang melibatkan ancaman, kekerasan, atau paksaan yang bertujuan untuk menghancurkan, merugikan, atau menyingkirkan lawan disebut...",
+            options: {
+                A: "Persaingan",
+                B: "Kontravensi",
+                C: "Akomodasi",
+                D: "Konflik (Conflict)"
+            },
+            answer: "D" 
+        }
+    ];
+
+    // 2. VARIABEL GLOBAL
+    let currentQuestionIndex = 0;
+    // Menyimpan jawaban pengguna: array dengan panjang 10, diinisialisasi dengan null
+    let userAnswers = new Array(quizData.length).fill(null);
+
+    // 3. ELEMEN DOM (Mendapatkan referensi ke elemen-elemen penting di HTML)
+    const questionArea = document.getElementById('question-area');
+    const currentQNumSpan = document.getElementById('current-question-number');
+    const prevBtn = document.getElementById('prev-btn');
+    const nextBtn = document.getElementById('next-btn');
+    const quizContent = document.getElementById('quiz-content');
+    const resultsDiv = document.getElementById('results');
+    const finalScoreP = document.getElementById('final-score');
+
+    // 4. FUNGSI UTAMA
+    /**
+     * Memuat soal berdasarkan index saat ini ke DOM, termasuk transisi.
+     * @param {number} index - Index soal yang akan dimuat.
+     */
+    function loadQuestion(index) {
+        // 1. Validasi Index
+        if (index < 0 || index >= quizData.length) return;
+
+        // Persiapan untuk Transisi (Menghilangkan kelas 'active' dari soal lama)
+        const oldCard = questionArea.querySelector('.question-card');
+        if (oldCard) {
+            oldCard.classList.remove('active');
+        }
+
+        // Tunda pemuatan soal baru agar transisi keluar soal lama terlihat
+        setTimeout(() => {
+            currentQuestionIndex = index;
+            const question = quizData[index];
+            const qNum = index + 1;
+
+            // 2. Update status nomor soal
+            currentQNumSpan.textContent = qNum;
+
+            // 3. Buat konten HTML untuk soal
+            let htmlContent = `
+                <div class="question-card">
+                    <p class="question-text">${qNum}. ${question.question}</p>
+                    <div class="options-group">
+            `;
+
+            // 4. Iterasi opsi jawaban
+            const optionKeys = Object.keys(question.options);
+            optionKeys.forEach(key => {
+                const optionValue = question.options[key];
+                // Cek apakah opsi ini sudah pernah dijawab
+                const isChecked = userAnswers[index] === key;
+
+                htmlContent += `
+                    <div>
+                        <input type="radio" id="q${index}-${key}" name="q${index}" class="option-input" value="${key}" 
+                            onchange="recordAnswer(${index}, '${key}')" ${isChecked ? 'checked' : ''}>
+                        <label for="q${index}-${key}" class="option-label">
+                            <span style="font-weight: bold; margin-right: 10px;">${key}.</span> ${optionValue}
+                        </label>
+                    </div>
+                `;
+            });
+
+            htmlContent += `
+                    </div>
+                </div>
+            `;
+
+            // 5. Masukkan ke DOM
+            questionArea.innerHTML = htmlContent;
+
+            // Tambahkan kelas aktif untuk transisi masuk
+            setTimeout(() => {
+                const newCard = questionArea.querySelector('.question-card');
+                if (newCard) {
+                    newCard.classList.add('active');
+                }
+            }, 10); 
+
+            // 6. Update status tombol navigasi
+            updateNavigationButtons();
+        }, oldCard ? 300 : 0); // Jeda 300ms untuk transisi halus
+    }
+
+    /**
+     * Memperbarui status tombol navigasi (Selanjutnya/Sebelumnya) dan teks tombol.
+     */
+    function updateNavigationButtons() {
+        // Tombol Sebelumnya dinonaktifkan di soal pertama
+        prevBtn.disabled = currentQuestionIndex === 0;
+
+        // Ubah teks tombol "Selanjutnya" di soal terakhir
+        if (currentQuestionIndex === quizData.length - 1) {
+            nextBtn.textContent = "Selesai & Lihat Hasil";
+        } else {
+            nextBtn.textContent = "Selanjutnya →";
+        }
+    }
+
+    /**
+     * Merekam jawaban pengguna ke array userAnswers.
+     * @param {number} qIndex - Index soal.
+     * @param {string} answerKey - Kunci jawaban (A, B, C, atau D).
+     */
+    function recordAnswer(qIndex, answerKey) {
+        userAnswers[qIndex] = answerKey;
+    }
+
+    /**
+     * Menghitung dan menampilkan hasil akhir kuis.
+     */
+    function showResults() {
+        let score = 0;
+        quizData.forEach((q, index) => {
+            // Bandingkan jawaban pengguna dengan kunci jawaban yang benar
+            if (userAnswers[index] === q.answer) {
+                score++;
+            }
+        });
+
+        // Sembunyikan konten kuis
+        quizContent.style.display = 'none';
+        // Tampilkan area hasil
+        resultsDiv.style.display = 'block';
+
+        // Tampilkan skor akhir
+        finalScoreP.textContent = `Skor Anda: ${score} dari ${quizData.length}`;
+    }
+
+    // 5. EVENT LISTENERS
+    /**
+     * Handler untuk tombol "Selanjutnya".
+     */
+    nextBtn.addEventListener('click', () => {
+        if (currentQuestionIndex < quizData.length - 1) {
+            loadQuestion(currentQuestionIndex + 1);
+        } else {
+            // Jika sudah di soal terakhir, panggil fungsi hasil
+            showResults();
+        }
+    });
+
+    /**
+     * Handler untuk tombol "Sebelumnya".
+     */
+    prevBtn.addEventListener('click', () => {
+        if (currentQuestionIndex > 0) {
+            loadQuestion(currentQuestionIndex - 1);
+        }
+    });
+
+    // 6. INISIALISASI
+    document.addEventListener('DOMContentLoaded', () => {
+        loadQuestion(0); // Mulai dari soal pertama saat halaman dimuat
+    });
+</script>
+
+</body>
+</html>
